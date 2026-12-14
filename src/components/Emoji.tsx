@@ -5,6 +5,14 @@ import { copyText, invoke } from "@/lib/ipc"
 
 type E = { label: string; unicode: string; group?: number; tags?: string[] }
 const GROUP_NAMES = ["Smileys & Emotion", "People & Body", "", "Animals & Nature", "Food & Drink", "Travel & Places", "Activities", "Objects", "Symbols", "Flags"]
+// Newer Unicode emoji (e.g. "cracking face") have no glyph in older macOS fonts and show as an empty box: drop what this system can't draw.
+function renderable() {
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!
+  ctx.font = "20px sans-serif"
+  const sig = (t: string) => { ctx.clearRect(0, 0, 32, 32); ctx.fillText(t, 2, 22); const d = ctx.getImageData(0, 0, 32, 32).data; let h = 0; for (let i = 0; i < d.length; i++) h = (h * 31 + d[i]) | 0; return h }
+  const tofu = sig("\u{10FFFF}"), one = ctx.measureText("😀").width
+  return (t: string) => ctx.measureText(t).width < one * 1.6 && sig(t) !== tofu // a split ZWJ sequence is much wider than one emoji
+}
 const RECENT = "toolbox.emoji.recent", COLS = 12
 
 export function Emoji({ onBack }: { onBack: () => void }) {
@@ -14,7 +22,7 @@ export function Emoji({ onBack }: { onBack: () => void }) {
   const [recent, setRecent] = useState<string[]>(() => JSON.parse(localStorage.getItem(RECENT) ?? "[]"))
 
   useEffect(() => { // ~570 kB of data: load on first use only
-    import("emojibase-data/en/compact.json").then(m => setAll((m.default as E[]).filter(e => e.group !== undefined && e.group !== 2)))
+    import("emojibase-data/en/compact.json").then(m => { const ok = renderable(); setAll((m.default as E[]).filter(e => e.group !== undefined && e.group !== 2 && ok(e.unicode))) })
   }, [])
 
   const sections = useMemo(() => {

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -7,6 +8,8 @@ import { updateSettings, useSettings } from "@/lib/settings"
 
 export function Settings({ onWelcome }: { onWelcome: () => void }) {
   const s = useSettings()
+  const [login, setLogin] = useState(false)
+  useEffect(() => { invoke<boolean>("autostart_get").then(setLogin) }, [])
   return (
     <Tabs defaultValue="general" className="gap-4">
       <TabsList>
@@ -16,9 +19,15 @@ export function Settings({ onWelcome }: { onWelcome: () => void }) {
       </TabsList>
       <TabsContent value="general">
         <Card>
-          <Row label="Open Stash with" desc="Works from any app. Click to record a new shortcut."><HotkeyRecorder /></Row>
+          <Row label="Open Stack with" desc="Works from any app. Click to record a new shortcut."><HotkeyRecorder /></Row>
           <Row label="Hide when I switch to another app" htmlFor="autohide">
             <Switch id="autohide" checked={s.autohide} onCheckedChange={on => { updateSettings({ autohide: on }); invoke("set_autohide", { on }) }} />
+          </Row>
+          <Row label="Show in Dock" desc="Off keeps Stack in the menu bar only." htmlFor="dock">
+            <Switch id="dock" checked={s.dock} onCheckedChange={on => { updateSettings({ dock: on }); invoke("set_dock", { on }) }} />
+          </Row>
+          <Row label="Launch at login" desc="Starts quietly in the menu bar." htmlFor="login">
+            <Switch id="login" checked={login} onCheckedChange={on => invoke("autostart_set", { on }).then(() => setLogin(on)).catch(() => {})} />
           </Row>
           <Row label="Welcome tour" desc="Walk through the basics again."><Button variant="outline" onClick={onWelcome}>Show</Button></Row>
         </Card>

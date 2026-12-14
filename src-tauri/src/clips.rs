@@ -181,7 +181,8 @@ pub fn watch(app: AppHandle, st: Arc<Clips>) {
     v.retain(|c| c.pinned);
     st.save(&v);
 }
-#[tauri::command] pub fn clip_pause(st: Shared, paused: bool) {
+#[tauri::command] pub fn clip_pause(st: Shared, app: AppHandle, paused: bool) {
+    if let Some(t) = tauri::Manager::try_state::<crate::TrayChecks>(&app) { let _ = t.pause.set_checked(paused); }
     st.paused.store(paused, Ordering::Relaxed);
     st.settings.lock().unwrap().paused = paused;
     st.write_settings();

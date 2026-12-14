@@ -36,27 +36,31 @@ export function useHotkey() {
 export function HotkeyRecorder() {
   const hk = useHotkey()
   const [rec, setRec] = useState(false)
+  const [held, setHeld] = useState("")
 
   useEffect(() => {
     if (!rec) return
+    setHeld("")
     document.documentElement.dataset.recording = "1" // tells App to ignore Esc / ⌘K meanwhile
     const onKey = async (e: KeyboardEvent) => {
       e.preventDefault(); e.stopImmediatePropagation()
       if (e.key === "Escape") return setRec(false)
       const next = hotkeyFromEvent(e)
-      if (!next) return
+      if (!next) { setHeld(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey ? "" : "Hold ⌘, ⌃ or ⌥ too"); return }
       setRec(false)
       try { await invoke("set_hotkey", { shortcut: next }); toast.success("Shortcut updated") }
       catch (err) { toast.error(String(err)) }
     }
-    addEventListener("keydown", onKey, true)
-    return () => { removeEventListener("keydown", onKey, true); setTimeout(() => delete document.documentElement.dataset.recording, 0) }
+    // Space/Enter would otherwise "click" the focused button on keyup and re-arm the recorder.
+    const onUp = (e: KeyboardEvent) => { e.preventDefault(); e.stopImmediatePropagation() }
+    addEventListener("keydown", onKey, true); addEventListener("keyup", onUp, true)
+    return () => { removeEventListener("keydown", onKey, true); setTimeout(() => removeEventListener("keyup", onUp, true), 400); setTimeout(() => delete document.documentElement.dataset.recording, 0) }
   }, [rec])
 
   return (
     <div className="flex items-center gap-1.5">
       <Button variant="outline" onClick={() => setRec(r => !r)} aria-label="Change shortcut" className="min-w-36 justify-center">
-        {rec ? <span className="text-muted-foreground">Press new shortcut…</span>
+        {rec ? <span className="text-muted-foreground">{held || "Press new shortcut…"}</span>
           : hk ? <span className="flex items-center gap-1">{hotkeyParts(hk).map((p, i) => <Kbd key={i}>{p}</Kbd>)}</span>
           : <span className="text-muted-foreground">Not set</span>}
       </Button>

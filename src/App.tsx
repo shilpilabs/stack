@@ -38,6 +38,7 @@ export default function App() {
 
   useEffect(() => {
     invoke("set_autohide", { on: getSettings().autohide })
+    invoke("set_dock", { on: getSettings().dock })
     // Reopening keeps the current screen and puts the cursor back in the field you left, ready to paste.
     let last: HTMLElement | null = null
     const onFocusIn = (e: FocusEvent) => { const t = e.target as HTMLElement; if (t.matches("input,textarea,[contenteditable]")) last = t }

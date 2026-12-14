@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Stash",
+  "productName": "Stack",
   "version": "0.2.0",
   "identifier": "com.toolbox.app",
   "build": {
@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Stash",
+        "title": "Stack",
         "width": 760,
         "height": 500,
         "center": true,

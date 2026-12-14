@@ -3,7 +3,7 @@ mod clips;
 mod images;
 mod tools;
 use std::{collections::HashMap, path::PathBuf, sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Arc, Mutex}, time::{SystemTime, UNIX_EPOCH}};
-use tauri::{image::Image, menu::{Menu, MenuItem, PredefinedMenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}, Emitter, Manager};
+use tauri::{image::Image, menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}, Emitter, Manager};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
 const DEFAULT_HOTKEY: &str = "ctrl+shift+space";
@@ -45,6 +45,11 @@ struct LastBlur(AtomicU64);
 struct AutoHide(AtomicBool);
 #[tauri::command]
 fn set_autohide(state: tauri::State<AutoHide>, on: bool) { state.0.store(on, Ordering::Relaxed); }
+
+#[tauri::command]
+fn set_dock(app: tauri::AppHandle, on: bool) {
+    let _ = app.set_activation_policy(if on { tauri::ActivationPolicy::Regular } else { tauri::ActivationPolicy::Accessory });
+}
 
 #[tauri::command]
 fn hide_window(app: tauri::AppHandle) { if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); } }
@@ -116,8 +121,27 @@ fn open_target(app: tauri::AppHandle, target: String) -> Result<(), String> {
 #[tauri::command]
 fn write_text(path: String, text: String) -> Result<(), String> { std::fs::write(path, text).map_err(|e| e.to_string()) }
 
+#[tauri::command]
+fn autostart_get(app: tauri::AppHandle) -> bool {
+    use tauri_plugin_autostart::ManagerExt;
+    app.autolaunch().is_enabled().unwrap_or(false)
+}
+
+#[tauri::command]
+fn autostart_set(app: tauri::AppHandle, on: bool) -> Result<(), String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let a = app.autolaunch();
+    (if on { a.enable() } else { a.disable() }).map_err(|e| e.to_string())?;
+    if let Some(t) = app.try_state::<TrayChecks>() { let _ = t.login.set_checked(on); }
+    Ok(())
+}
+
+/// Tray check items, kept so the Settings screen can update them too.
+pub struct TrayChecks { pub pause: CheckMenuItem<tauri::Wry>, pub login: CheckMenuItem<tauri::Wry> }
+
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -140,24 +164,43 @@ fn main() {
             app.manage(AutoHide(AtomicBool::new(true)));
             clips::watch(app.handle().clone(), st);
             app.manage(LastBlur(AtomicU64::new(0)));
+            if std::env::args().any(|a| a == "--hidden") { // started at login: stay in the tray until the hotkey
+                if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
+            }
 
             let file = dir.join("hotkey.txt");
             let wanted = std::fs::read_to_string(&file).unwrap_or_else(|_| DEFAULT_HOTKEY.into());
             let ok = app.global_shortcut().register(wanted.trim()).is_ok();
             app.manage(Hotkey { current: Mutex::new(if ok { wanted.trim().into() } else { String::new() }), file });
 
-            let open = MenuItem::with_id(app, "open", "Open Stash", true, None::<&str>)?;
-            let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit Stash", true, Some("CmdOrCtrl+Q"))?;
-            let menu = Menu::with_items(app, &[&open, &settings, &PredefinedMenuItem::separator(app)?, &quit])?;
+            let item = |id: &str, label: &str| MenuItem::with_id(app, id, label, true, None::<&str>);
+            let open = item("open", "Open Stack")?;
+            let (clip, emoji, snippets) = (item("clip", "Clipboard History")?, item("emoji", "Emoji Picker")?, item("snippets", "Snippets")?);
+            let paused = clips::clip_paused(app.state());
+            let pause = CheckMenuItem::with_id(app, "pause", "Pause Clipboard Recording", true, paused, None::<&str>)?;
+            let login = CheckMenuItem::with_id(app, "login", "Launch at Login", true, autostart_get(app.handle().clone()), None::<&str>)?;
+            let settings = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
+            let quit = MenuItem::with_id(app, "quit", "Quit Stack", true, Some("CmdOrCtrl+Q"))?;
+            let sep = || PredefinedMenuItem::separator(app);
+            let menu = Menu::with_items(app, &[&open, &sep()?, &clip, &emoji, &snippets, &sep()?, &pause, &login, &sep()?, &settings, &quit])?;
+            app.manage(TrayChecks { pause, login });
             TrayIconBuilder::with_id("main")
                 .icon_templated(Image::from_bytes(include_bytes!("../icons/tray.png"))?) // macOS tints it for light/dark menu bars
-                .tooltip("Stash")
+                .tooltip("Stack")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, ev| match ev.id().as_ref() {
                     "open" => show(app),
                     "settings" => { show(app); let _ = app.emit("goto", "settings"); }
+                    id @ ("clip" | "emoji" | "snippets") => { show(app); let _ = app.emit("goto", id); }
+                    "pause" => {
+                        let on = app.state::<TrayChecks>().pause.is_checked().unwrap_or(false);
+                        clips::clip_pause(app.state(), app.clone(), on);
+                    }
+                    "login" => {
+                        let on = app.state::<TrayChecks>().login.is_checked().unwrap_or(false);
+                        if autostart_set(app.clone(), on).is_err() { let _ = app.state::<TrayChecks>().login.set_checked(!on); }
+                    }
                     "quit" => app.exit(0),
                     _ => {}
                 })
@@ -172,7 +215,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             run, qr, write_text, kv_get, kv_set, open_target, clips::clips_get, clips::clip_pin, clips::clip_delete, clips::clip_clear, clips::clip_restore,
-            clips::clip_pause, clips::clip_settings_get, clips::clip_settings_set, hotkey, set_hotkey, hide_window, set_autohide, clips::clip_image, clips::clip_copy, clips::clip_paused, clips::copy, clips::paste
+            clips::clip_pause, clips::clip_settings_get, clips::clip_settings_set, hotkey, set_hotkey, hide_window, set_autohide, set_dock, autostart_get, autostart_set, clips::clip_image, clips::clip_copy, clips::clip_paused, clips::copy, clips::paste
         ])
         .build(tauri::generate_context!())
         .expect("error while building app")

@@ -24,7 +24,7 @@ const FILE_TOOLS: Omit<FileTool, "kind">[] = [
   { id: "img2pdf", group: "img", name: "Images to PDF", icon: "Images", hint: "One page per image, in the order listed.", exts: IMG, multi: 1, out: pdfOut("images"), go: "Create PDF" },
 ]
 
-export const GROUPS: [Group, string][] = [["pdf", "PDF"], ["img", "Images"], ["dev", "Developer"], ["text", "Text"], ["app", "Stash"]]
+export const GROUPS: [Group, string][] = [["pdf", "PDF"], ["img", "Images"], ["dev", "Developer"], ["text", "Text"], ["app", "Stack"]]
 export const TOOLS: Tool[] = [
   { kind: "clip", id: "clip", name: "Clipboard", icon: "ClipboardList", hint: "Text and images you copied, searchable." },
   { kind: "emoji", id: "emoji", name: "Emoji", icon: "Smile", hint: "Find an emoji and copy it." },

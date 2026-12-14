@@ -8,9 +8,9 @@ import { Logo } from "./Logo"
 import { cn } from "@/lib/utils"
 
 const STEPS = [
-  { icon: null, title: "Welcome to Stash", sub: "One search box for PDFs, images, text and developer tools, plus a clipboard history and an emoji picker." },
-  { icon: Keyboard, title: "Choose your shortcut", sub: "Open Stash from any app. Click the shortcut to record a new one." },
-  { icon: ClipboardList, title: "Clipboard history", sub: "Stash can remember what you copy, including images, so you can find it again." },
+  { icon: null, title: "Welcome to Stack", sub: "One search box for PDFs, images, text and developer tools, plus a clipboard history and an emoji picker." },
+  { icon: Keyboard, title: "Choose your shortcut", sub: "Open Stack from any app. Click the shortcut to record a new one." },
+  { icon: ClipboardList, title: "Clipboard history", sub: "Stack can remember what you copy, including images, so you can find it again." },
   { icon: Palette, title: "Make it yours", sub: "Pick a theme and an accent color. You can change them later in Settings." },
 ]
 
@@ -44,7 +44,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <div className="flex gap-1.5" role="img" aria-label={`Step ${i + 1} of ${STEPS.length}`}>
           {STEPS.map((_, k) => <span key={k} className={cn("size-1.5 rounded-full", k === i ? "bg-primary" : "bg-muted-foreground/40")} />)}
         </div>
-        <Button onClick={() => last ? onDone() : setI(i + 1)}>{last ? "Start using Stash" : "Continue"}{!last && <ArrowRight />}</Button>
+        <Button onClick={() => last ? onDone() : setI(i + 1)}>{last ? "Start using Stack" : "Continue"}{!last && <ArrowRight />}</Button>
       </div>
     </div>
   )
