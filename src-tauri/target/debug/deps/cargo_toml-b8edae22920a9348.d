@@ -1,0 +1,10 @@
+/Users/pothireddy/Project-dholendar03/ShilpiLabs/pdf-unlock/src-tauri/target/debug/deps/cargo_toml-b8edae22920a9348.d: /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs
+
+/Users/pothireddy/Project-dholendar03/ShilpiLabs/pdf-unlock/src-tauri/target/debug/deps/libcargo_toml-b8edae22920a9348.rlib: /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs
+
+/Users/pothireddy/Project-dholendar03/ShilpiLabs/pdf-unlock/src-tauri/target/debug/deps/libcargo_toml-b8edae22920a9348.rmeta: /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs
+
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/cargo_toml.rs:
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/afs.rs:
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/error.rs:
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cargo_toml-1.0.1/src/inheritable.rs:

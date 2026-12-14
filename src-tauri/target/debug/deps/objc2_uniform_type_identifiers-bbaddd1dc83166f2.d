@@ -1,0 +1,7 @@
+/Users/pothireddy/Project-dholendar03/ShilpiLabs/pdf-unlock/src-tauri/target/debug/deps/objc2_uniform_type_identifiers-bbaddd1dc83166f2.d: /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/lib.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/mod.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/UTType.rs
+
+/Users/pothireddy/Project-dholendar03/ShilpiLabs/pdf-unlock/src-tauri/target/debug/deps/libobjc2_uniform_type_identifiers-bbaddd1dc83166f2.rmeta: /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/lib.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/mod.rs /Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/UTType.rs
+
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/lib.rs:
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/mod.rs:
+/Users/pothireddy/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc2-uniform-type-identifiers-0.3.2/src/generated/UTType.rs:
