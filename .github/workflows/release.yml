@@ -31,6 +31,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # signs the in-app update (not Apple signing); see README > Releasing
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         with:
           tagName: v__VERSION__
           releaseName: Stack v__VERSION__
@@ -39,6 +41,7 @@ jobs:
             These builds are not signed with an Apple Developer ID, so macOS asks you to confirm the first launch.
             See the [install instructions](https://github.com/shilpilabs/stack#opening-stack-for-the-first-time).
           releaseDraft: true
+          includeUpdaterJson: true
           # stable names so the website can link to .../releases/latest/download/Stack-aarch64.dmg
           assetNamePattern: Stack-[arch][ext]
-          args: --target ${{ matrix.target }} --bundles dmg
+          args: --target ${{ matrix.target }} --bundles app,dmg

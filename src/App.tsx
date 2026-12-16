@@ -14,11 +14,13 @@ import { useHotkey } from "./components/prefs"
 import { Settings } from "./components/Settings"
 import { TextTool } from "./components/TextTool"
 import { Logo } from "./components/Logo"
+import { System } from "./components/System"
 import { Calculator } from "./components/Calculator"
 import { BY_ID } from "./lib/tools"
 import { invoke, listen } from "./lib/ipc"
 import { getSettings } from "./lib/settings"
 import { hotkeyLabel } from "./lib/hotkey"
+import { checkForUpdates } from "./lib/update"
 
 const ONBOARDED = "toolbox.onboarded"
 type Keys = [string, string][]
@@ -39,6 +41,7 @@ export default function App() {
   useEffect(() => {
     invoke("set_autohide", { on: getSettings().autohide })
     invoke("set_dock", { on: getSettings().dock })
+    const upd = getSettings().autoupdate ? setTimeout(() => checkForUpdates(false), 8000) : undefined
     // Reopening keeps the current screen and puts the cursor back in the field you left, ready to paste.
     let last: HTMLElement | null = null
     const onFocusIn = (e: FocusEvent) => { const t = e.target as HTMLElement; if (t.matches("input,textarea,[contenteditable]")) last = t }
@@ -56,7 +59,7 @@ export default function App() {
       else if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("[data-radix-popper-content-wrapper]")) setId(null)
     }
     addEventListener("keydown", onKey)
-    return () => { document.removeEventListener("focusin", onFocusIn); removeEventListener("keydown", onKey); unShown.then(f => f()); unGoto.then(f => f()) }
+    return () => { clearTimeout(upd); document.removeEventListener("focusin", onFocusIn); removeEventListener("keydown", onKey); unShown.then(f => f()); unGoto.then(f => f()) }
   }, [])
 
   const back = () => setId(null)
@@ -70,10 +73,10 @@ export default function App() {
             <Button variant="ghost" size="icon-sm" aria-label="Back to all tools" onClick={back}><ChevronLeft /></Button>
             <h1 className="text-[15px] font-semibold">{tool.name}</h1>
           </header>
-          <main className={"min-h-0 flex-1 px-5 py-4 " + (tool.id === "calc" ? "flex flex-col overflow-hidden" : "overflow-auto")}>
-            <p className="mb-4 text-muted-foreground">{tool.hint}</p>
+          <main className={"min-h-0 flex-1 px-5 py-4 " + (tool.id === "calc" || tool.kind === "system" ? "flex flex-col overflow-hidden" : "overflow-auto")}>
+            {tool.kind !== "system" && <p className="mb-4 text-muted-foreground">{tool.hint}</p>}
             {tool.id === "calc" ? <Calculator /> : tool.kind === "file" ? <FileTool key={tool.id} t={tool} /> : tool.kind === "text" ? <TextTool key={tool.id} t={tool} />
-              : tool.kind === "color" ? <ColorPicker /> : <Settings onWelcome={() => setWelcome(true)} />}
+              : tool.kind === "color" ? <ColorPicker /> : tool.kind === "system" ? <System /> : <Settings onWelcome={() => setWelcome(true)} />}
           </main>
         </>
       )}

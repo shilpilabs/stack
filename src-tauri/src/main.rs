@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod clips;
 mod images;
+mod sys;
 mod tools;
 use std::{collections::HashMap, path::PathBuf, sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Arc, Mutex}, time::{SystemTime, UNIX_EPOCH}};
 use tauri::{image::Image, menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem}, tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}, Emitter, Manager};
@@ -142,6 +143,8 @@ pub struct TrayChecks { pub pause: CheckMenuItem<tauri::Wry>, pub login: CheckMe
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--hidden"])))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
@@ -215,7 +218,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             run, qr, write_text, kv_get, kv_set, open_target, clips::clips_get, clips::clip_pin, clips::clip_delete, clips::clip_clear, clips::clip_restore,
-            clips::clip_pause, clips::clip_settings_get, clips::clip_settings_set, hotkey, set_hotkey, hide_window, set_autohide, set_dock, autostart_get, autostart_set, clips::clip_image, clips::clip_copy, clips::clip_paused, clips::copy, clips::paste
+            clips::clip_pause, clips::clip_settings_get, clips::clip_settings_set, hotkey, set_hotkey, hide_window, set_autohide, set_dock, autostart_get, autostart_set, clips::clip_image, clips::clip_copy, clips::clip_paused, clips::copy, clips::paste, sys::procs, sys::proc_kill
         ])
         .build(tauri::generate_context!())
         .expect("error while building app")

@@ -33,6 +33,7 @@ export const TOOLS: Tool[] = [
   ...FILE_TOOLS.map(t => ({ ...t, kind: "file" as const })),
   ...DEV_TOOLS.filter(t => t.id !== "color").map(t => ({ ...t, kind: "text" as const })),
   { kind: "color", id: "color", group: "dev", name: "Color picker", icon: "Pipette", hint: "Pick or convert a color and keep named favorites." },
+  { kind: "system", id: "system", group: "dev", name: "Processes", icon: "Activity", hint: "See what's running and quit what's stuck." },
   { kind: "settings", id: "settings", group: "app", name: "Settings", icon: "Settings", hint: "Theme, accent color, window and clipboard options." },
 ]
 export const BY_ID = Object.fromEntries(TOOLS.map(t => [t.id, t])) as Record<string, Tool>

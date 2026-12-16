@@ -26,8 +26,8 @@ export const ACCENTS: { id: string; name: string; hex: string }[] = [
   { id: "teal", name: "Teal", hex: "#0f766e" }, { id: "graphite", name: "Graphite", hex: "#3f3f46" },
 ]
 
-export type Settings = { theme: string; accent: string; autohide: boolean; dock: boolean }
-const KEY = "toolbox.settings", DEFAULTS: Settings = { theme: "default", accent: "blue", autohide: true, dock: false }
+export type Settings = { theme: string; accent: string; autohide: boolean; dock: boolean; autoupdate: boolean }
+const KEY = "toolbox.settings", DEFAULTS: Settings = { theme: "default", accent: "blue", autohide: true, dock: false, autoupdate: true }
 let state: Settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }
 const subs = new Set<() => void>()
 

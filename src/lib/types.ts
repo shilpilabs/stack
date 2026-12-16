@@ -13,5 +13,5 @@ export type TextTool = Base & {
   run: (v: Record<string, string>) => string | { svg: string } | Promise<string | { svg: string }>
 }
 /** Tools with a bespoke screen. */
-export type CustomTool = Base & { kind: "clip" | "emoji" | "snippets" | "links" | "color" | "settings"; group?: Group }
+export type CustomTool = Base & { kind: "clip" | "emoji" | "snippets" | "links" | "color" | "settings" | "system"; group?: Group }
 export type Tool = FileTool | TextTool | CustomTool

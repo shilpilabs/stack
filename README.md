@@ -72,6 +72,8 @@ The built app is in `src-tauri/target/release/bundle/`. Built with [Tauri 2](htt
 2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
 3. The **Release** workflow builds Apple Silicon and Intel installers and attaches them to a draft release. Review the draft and publish it.
 
+Stack updates itself from the latest published release (it fetches `latest.json` from GitHub). Updates are signed with a Tauri updater key, which is separate from Apple signing: add the private key as the repository secret `TAURI_SIGNING_PRIVATE_KEY` (Settings → Secrets and variables → Actions). Keep the key safe; without it you can't ship updates to existing installs.
+
 ## License
 
 [MIT](LICENSE) © 2026

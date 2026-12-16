@@ -3,13 +3,16 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { AccentPicker, Card, ClipboardPrefs, HotkeyRecorder, Row, ThemePicker } from "./prefs"
+import { getVersion } from "@tauri-apps/api/app"
 import { invoke } from "@/lib/ipc"
+import { checkForUpdates } from "@/lib/update"
 import { updateSettings, useSettings } from "@/lib/settings"
 
 export function Settings({ onWelcome }: { onWelcome: () => void }) {
   const s = useSettings()
   const [login, setLogin] = useState(false)
-  useEffect(() => { invoke<boolean>("autostart_get").then(setLogin) }, [])
+  const [version, setVersion] = useState("")
+  useEffect(() => { invoke<boolean>("autostart_get").then(setLogin); getVersion().then(setVersion) }, [])
   return (
     <Tabs defaultValue="general" className="gap-4">
       <TabsList>
@@ -29,6 +32,10 @@ export function Settings({ onWelcome }: { onWelcome: () => void }) {
           <Row label="Launch at login" desc="Starts quietly in the menu bar." htmlFor="login">
             <Switch id="login" checked={login} onCheckedChange={on => invoke("autostart_set", { on }).then(() => setLogin(on)).catch(() => {})} />
           </Row>
+          <Row label="Update automatically" desc="Checks GitHub for a new version when Stack starts and installs it." htmlFor="autoupdate">
+            <Switch id="autoupdate" checked={s.autoupdate} onCheckedChange={on => updateSettings({ autoupdate: on })} />
+          </Row>
+          <Row label="Check for updates" desc={version && `Stack ${version}`}><Button variant="outline" onClick={() => checkForUpdates(true)}>Check now</Button></Row>
           <Row label="Welcome tour" desc="Walk through the basics again."><Button variant="outline" onClick={onWelcome}>Show</Button></Row>
         </Card>
       </TabsContent>

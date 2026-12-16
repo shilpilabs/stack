@@ -44,10 +44,28 @@
       "signingIdentity": "-",
       "dmg": {
         "background": "dmg/background.png",
-        "windowSize": { "width": 660, "height": 400 },
-        "appPosition": { "x": 165, "y": 200 },
-        "applicationFolderPosition": { "x": 495, "y": 200 }
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        },
+        "appPosition": {
+          "x": 165,
+          "y": 200
+        },
+        "applicationFolderPosition": {
+          "x": 495,
+          "y": 200
+        }
       }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlFMjU0NjJGNTZBMTc3MDYKUldRR2Q2RldMMFlsbmgxcW9OR2JFZXZQK0p6YTE1NmhPUUNOSmVYeUpaZzhHbXIwTVYrQllJbysK",
+      "endpoints": [
+        "https://github.com/shilpilabs/stack/releases/latest/download/latest.json"
+      ]
     }
   }
 }
