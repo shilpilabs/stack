@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag like v0.2.0 (or run this manually) to build Stack for macOS and attach the
+# installers to a draft GitHub release. Builds are unsigned and not notarized: see the README.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, label: Apple Silicon }
+          - { target: x86_64-apple-darwin, label: Intel }
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: "src-tauri -> target" }
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Stack v__VERSION__
+          releaseBody: |
+            Free and open source. Download `Stack-aarch64.dmg` (Apple Silicon, M1 or later) or `Stack-x64.dmg` (Intel) from the assets below.
+            These builds are not signed with an Apple Developer ID, so macOS asks you to confirm the first launch.
+            See the [install instructions](https://github.com/shilpilabs/stack#opening-stack-for-the-first-time).
+          releaseDraft: true
+          # stable names so the website can link to .../releases/latest/download/Stack-aarch64.dmg
+          assetNamePattern: Stack-[arch][ext]
+          args: --target ${{ matrix.target }} --bundles dmg
