@@ -34,7 +34,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               </p>
             )}
             {i === 1 && <div className="flex justify-center"><HotkeyRecorder /></div>}
-            {i === 2 && <><ClipboardPrefs /><p className="mt-2 text-center text-xs text-muted-foreground">Stored on this Mac only, unencrypted. Nothing is sent anywhere.</p></>}
+            {i === 2 && <><ClipboardPrefs compact /><p className="mt-2 text-center text-xs text-muted-foreground">Stored on this Mac only, unencrypted. Nothing is sent anywhere.</p></>}
             {i === 3 && <div className="grid gap-3"><ThemePicker /><AccentPicker /></div>}
           </div>
         </div>

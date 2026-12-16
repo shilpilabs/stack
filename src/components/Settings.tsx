@@ -40,6 +40,7 @@ export function Settings({ onWelcome }: { onWelcome: () => void }) {
         <ClipboardPrefs />
         <p className="mt-3 text-xs text-muted-foreground">History stays on this Mac, stored unencrypted. Nothing is sent anywhere.</p>
       </TabsContent>
+      <p className="text-xs text-muted-foreground">100% local: no account, no cloud, nothing leaves this Mac.</p>
     </Tabs>
   )
 }

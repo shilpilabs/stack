@@ -17,10 +17,12 @@ type Kind = "snippets" | "links"
 const CFG = {
   snippets: { noun: "snippet", search: "Search snippets…", valueLabel: "Content", multiline: true,
     hint: "Placeholders: {date} {time} {datetime} {clipboard} {uuid}", empty: "Save text you type often, then copy it in a keystroke.",
-    run: async (i: Item) => { await copyText(await expand(i.value)); invoke("hide_window") } },
+    run: async (i: Item, _q: string) => { await copyText(await expand(i.value)); invoke("hide_window") } },
   links: { noun: "quicklink", search: "Search quicklinks…", valueLabel: "URL, file or folder", multiline: false,
-    hint: "https://…, mailto:…, or a path such as ~/Documents", empty: "Save websites, files and folders you open often.",
-    run: async (i: Item) => { await invoke("open_target", { target: i.value }); invoke("hide_window") } },
+    hint: "https://…, mailto:…, or a path such as ~/Documents. Use {query} for searches: type the name, a space, then your search.", empty: "Save websites, files and folders you open often.",
+    run: async (i: Item, q: string) => { // "gh rust" runs the "gh" link with {query} = "rust"
+      const rest = q.trim().split(/\s+/).slice(1).join(" ")
+      await invoke("open_target", { target: i.value.replaceAll("{query}", encodeURIComponent(rest)) }); invoke("hide_window") } },
 } as const
 
 export function Library({ kind, onBack }: { kind: Kind; onBack: () => void }) {
@@ -34,7 +36,8 @@ export function Library({ kind, onBack }: { kind: Kind; onBack: () => void }) {
   useEffect(() => { kvGet<Item[]>(kind, []).then(setItems) }, [kind])
   const commit = (next: Item[]) => { setItems(next); kvSet(kind, next) }
 
-  const shown = (items ?? []).filter(i => (i.name + " " + i.value).toLowerCase().includes(q.toLowerCase()))
+  const has = (i: Item, s: string) => (i.name + " " + i.value).toLowerCase().includes(s.toLowerCase())
+  const shown = (items ?? []).filter(i => has(i, q) || (kind === "links" && i.value.includes("{query}") && i.name.toLowerCase().startsWith(q.trim().split(/\s+/)[0].toLowerCase())))
   const current = shown.find(i => i.id === sel)
 
   const open = (i: Item | "new") => { setDraft(i === "new" ? { name: "", value: "" } : { name: i.name, value: i.value }); setEdit(i) }
@@ -51,7 +54,7 @@ export function Library({ kind, onBack }: { kind: Kind; onBack: () => void }) {
     toast(`Deleted “${i.name}”`, { action: { label: "Undo", onClick: () => commit([...items.slice(0, at), i, ...items.slice(at)]) } })
   }
   const run = async (i: Item) => {
-    try { await c.run(i); if (items) commit([i, ...items.filter(x => x !== i)]) } // most recently used first
+    try { await c.run(i, q); if (items) commit([i, ...items.filter(x => x !== i)]) } // most recently used first
     catch (e) { toast.error(String(e)) }
   }
   const onKey = (e: React.KeyboardEvent) => {

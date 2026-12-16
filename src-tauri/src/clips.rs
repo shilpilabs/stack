@@ -30,8 +30,13 @@ pub struct Clip {
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(default)]
-pub struct Settings { days: u32, skip_secrets: bool, images: bool, paused: bool } // days: 0 = keep forever
-impl Default for Settings { fn default() -> Self { Settings { days: 90, skip_secrets: true, images: true, paused: false } } }
+pub struct Settings { days: u32, skip_secrets: bool, images: bool, paused: bool, ignore_apps: Vec<String> } // days: 0 = keep forever
+impl Default for Settings {
+    fn default() -> Self {
+        let apps = ["1Password", "Bitwarden", "KeePassXC", "Keychain Access", "Passwords"];
+        Settings { days: 0, skip_secrets: true, images: true, paused: false, ignore_apps: apps.map(String::from).to_vec() }
+    }
+}
 
 pub struct Clips { items: Mutex<Vec<Clip>>, settings: Mutex<Settings>, paused: AtomicBool, path: PathBuf, dir: PathBuf }
 pub type Shared<'a> = State<'a, Arc<Clips>>;
@@ -113,6 +118,17 @@ pub fn looks_secret(t: &str) -> bool {
     (8..=128).contains(&t.len()) && (n == 4 || (n == 3 && t.len() >= 12)) && !t.contains('/') && !t.contains('.')
 }
 
+/// True when the copy came from an ignored app (bundle id or name) or is flagged concealed, which password managers do.
+/// One osascript call per new clip; if it fails nothing is blocked (shortcut: macOS only).
+fn blocked(ignore: &[String]) -> bool {
+    let js = "ObjC.import('AppKit');var p=$.NSPasteboard.generalPasteboard,a=$.NSWorkspace.sharedWorkspace.frontmostApplication;(ObjC.unwrap(a.bundleIdentifier)||'')+'|'+(ObjC.unwrap(a.localizedName)||'')+'|'+ObjC.deepUnwrap(p.types).includes('org.nspasteboard.ConcealedType')";
+    let Ok(o) = std::process::Command::new("osascript").args(["-l", "JavaScript", "-e", js]).output() else { return false };
+    let out = String::from_utf8_lossy(&o.stdout).trim().to_lowercase();
+    let mut p = out.split('|');
+    let (bundle, name) = (p.next().unwrap_or(""), p.next().unwrap_or(""));
+    out.ends_with("|true") || ignore.iter().any(|a| { let a = a.trim().to_lowercase(); !a.is_empty() && (a == bundle || a == name) })
+}
+
 /// Background watcher: polls the system clipboard (no change events exist cross-platform).
 pub fn watch(app: AppHandle, st: Arc<Clips>) {
     std::thread::spawn(move || {
@@ -128,7 +144,7 @@ pub fn watch(app: AppHandle, st: Arc<Clips>) {
             if let Ok(t) = text {
                 if t != last_text {
                     last_text = t.clone(); last_hash = 0; new_text = true;
-                    if !paused && !t.trim().is_empty() && t.len() <= MAX_LEN && !(cfg.skip_secrets && looks_secret(&t)) { st.add_text(t); changed = true; }
+                    if !paused && !t.trim().is_empty() && t.len() <= MAX_LEN && !(cfg.skip_secrets && looks_secret(&t)) && !blocked(&cfg.ignore_apps) { st.add_text(t); changed = true; }
                 }
             }
             // Reading an image copies the whole bitmap, so check at half rate and only when no text just arrived.
@@ -139,7 +155,7 @@ pub fn watch(app: AppHandle, st: Arc<Clips>) {
                         last_hash = hash;
                         if !text_ok { last_text.clear(); }
                         let (w, h) = (img.width(), img.height());
-                        if !paused && (w as usize) * (h as usize) <= MAX_IMAGE_PIXELS { st.add_image(img.rgba(), w, h, hash); changed = true; }
+                        if !paused && (w as usize) * (h as usize) <= MAX_IMAGE_PIXELS && !blocked(&cfg.ignore_apps) { st.add_image(img.rgba(), w, h, hash); changed = true; }
                     }
                 }
             }
@@ -154,8 +170,8 @@ pub fn watch(app: AppHandle, st: Arc<Clips>) {
     v.clone()
 }
 #[tauri::command] pub fn clip_settings_get(st: Shared) -> Settings { st.settings.lock().unwrap().clone() }
-#[tauri::command] pub fn clip_settings_set(st: Shared, days: u32, skip_secrets: bool, images: bool) {
-    { let mut s = st.settings.lock().unwrap(); s.days = days; s.skip_secrets = skip_secrets; s.images = images; }
+#[tauri::command] pub fn clip_settings_set(st: Shared, days: u32, skip_secrets: bool, images: bool, ignore_apps: Vec<String>) {
+    { let mut s = st.settings.lock().unwrap(); s.days = days; s.skip_secrets = skip_secrets; s.images = images; s.ignore_apps = ignore_apps; }
     st.write_settings();
 }
 #[tauri::command] pub fn clip_pin(st: Shared, id: u64) {

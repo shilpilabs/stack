@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { Textarea } from "@/components/ui/textarea"
 import { Kbd } from "./Kbd"
 import { cn } from "@/lib/utils"
 import { hotkeyFromEvent, hotkeyParts } from "@/lib/hotkey"
@@ -33,6 +34,9 @@ export function useHotkey() {
   return hk
 }
 
+// Common defaults of other launchers; the OS only refuses a shortcut it already owns.
+const CLASHES: Record<string, string> = { "super+space": "Spotlight", "alt+space": "Raycast or Alfred", "ctrl+space": "Input source switching", "super+alt+space": "Finder search" }
+
 export function HotkeyRecorder() {
   const hk = useHotkey()
   const [rec, setRec] = useState(false)
@@ -48,7 +52,10 @@ export function HotkeyRecorder() {
       const next = hotkeyFromEvent(e)
       if (!next) { setHeld(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey ? "" : "Hold ⌘, ⌃ or ⌥ too"); return }
       setRec(false)
-      try { await invoke("set_hotkey", { shortcut: next }); toast.success("Shortcut updated") }
+      try {
+        await invoke("set_hotkey", { shortcut: next }); toast.success("Shortcut updated")
+        const clash = CLASHES[next]; if (clash) toast.warning(`${clash} also uses this shortcut`)
+      }
       catch (err) { toast.error(String(err)) }
     }
     // Space/Enter would otherwise "click" the focused button on keyup and re-arm the recorder.
@@ -101,11 +108,11 @@ export function AccentPicker() {
 }
 
 const DAYS: [string, string][] = [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["365", "1 year"], ["0", "Forever"]]
-export function ClipboardPrefs() {
+export function ClipboardPrefs({ compact }: { compact?: boolean }) {
   const [c, setC] = useState<ClipSettings | null>(null)
   useEffect(() => { invoke<ClipSettings>("clip_settings_get").then(setC) }, [])
   if (!c) return null
-  const save = (n: ClipSettings) => { setC(n); invoke("clip_settings_set", { days: n.days, skipSecrets: n.skip_secrets, images: n.images }) }
+  const save = (n: ClipSettings) => { setC(n); invoke("clip_settings_set", { days: n.days, skipSecrets: n.skip_secrets, images: n.images, ignoreApps: n.ignore_apps }) }
   return (
     <Card>
       <Row label="Record clipboard history" htmlFor="rec">
@@ -121,6 +128,12 @@ export function ClipboardPrefs() {
           <SelectContent>{DAYS.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
         </Select>
       </Row>
+      {!compact && <div className="grid gap-1.5 px-4 py-2.5">
+        <Label htmlFor="ignore" className="text-sm font-medium">Never save copies from</Label>
+        <Textarea id="ignore" rows={3} spellCheck={false} className="text-sm" defaultValue={c.ignore_apps.join("\n")}
+          onBlur={e => save({ ...c, ignore_apps: e.target.value.split("\n").map(x => x.trim()).filter(Boolean) })} />
+        <p className="text-xs text-muted-foreground">One app name per line. Anything a password manager marks as private is skipped automatically.</p>
+      </div>}
     </Card>
   )
 }

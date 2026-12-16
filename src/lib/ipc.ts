@@ -17,4 +17,4 @@ export const base = (p: string) => p.split(/[\\/]/).pop() ?? p
 export const copyText = (text: string) => invoke("copy", { text })
 
 export type Clip = { id: number; kind: "text" | "image"; text: string; w: number; h: number; bytes: number; count: number; pinned: boolean; ts: number }
-export type ClipSettings = { days: number; skip_secrets: boolean; images: boolean; paused: boolean }
+export type ClipSettings = { days: number; skip_secrets: boolean; images: boolean; paused: boolean; ignore_apps: string[] }
