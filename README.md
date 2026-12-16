@@ -36,7 +36,7 @@ Stack is free software and is **not signed with a paid Apple Developer ID or not
 
 On macOS 14 or earlier you can instead right-click (or Control-click) Stack and choose **Open**.
 
-**Prefer Terminal?** Remove the quarantine flag macOS puts on downloads, then open Stack normally:
+**Prefer Terminal, or macOS says Stack is “damaged”?** It isn't. That is how macOS words a missing Apple signature. Remove the quarantine flag macOS puts on downloads, then open Stack normally:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Stack.app
